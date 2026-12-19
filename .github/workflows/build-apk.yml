@@ -25,6 +25,17 @@ jobs:
             sed -i -E 's/(org\.jetbrains\.kotlin\.android["'\'']?[[:space:]]*(version)?[[:space:]]*[=]?[[:space:]]*["'\''])[0-9.]+/\11.9.24/g' "$f"
             sed -i -E "s/(ext\.kotlin_version[[:space:]]*=[[:space:]]*['\"])[0-9.]+/\11.9.24/g" "$f"
           done
+          APP_GRADLE=$(find . -maxdepth 5 -path "*/android/app/build.gradle" | head -n 1)
+          if [ -n "$APP_GRADLE" ]; then
+            echo "Updating $APP_GRADLE"
+            sed -i -E 's/compileSdk[[:space:]]*=?.*/compileSdk = 35/' "$APP_GRADLE"
+            sed -i -E 's/targetSdk[[:space:]]*=?.*/targetSdk = 35/' "$APP_GRADLE"
+            if grep -q "buildToolsVersion" "$APP_GRADLE"; then
+              sed -i -E 's/buildToolsVersion[[:space:]]*["'\''][^"'\'']*["'\'']/buildToolsVersion "34.0.0"/' "$APP_GRADLE"
+            else
+              sed -i -E 's/(compileSdk = 35)/\1\n    buildToolsVersion = "34.0.0"/' "$APP_GRADLE"
+            fi
+          fi
       - run: flutter pub get
       - run: flutter build apk --release --target-platform android-arm64
       - uses: actions/upload-artifact@v4
