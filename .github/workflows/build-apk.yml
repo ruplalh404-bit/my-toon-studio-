@@ -19,6 +19,12 @@ jobs:
           flutter-version: '3.24.0'
           channel: 'stable'
       - run: flutter create --platforms=android --project-name my_toon_studio .
+      - run: |
+          find . -maxdepth 4 \( -name "settings.gradle" -o -name "settings.gradle.kts" -o -name "build.gradle" -o -name "build.gradle.kts" \) -print0 | while IFS= read -r -d '' f; do
+            echo "Patching $f"
+            sed -i -E 's/(org\.jetbrains\.kotlin\.android["'\'']?[[:space:]]*(version)?[[:space:]]*[=]?[[:space:]]*["'\''])[0-9.]+/\11.9.24/g' "$f"
+            sed -i -E "s/(ext\.kotlin_version[[:space:]]*=[[:space:]]*['\"])[0-9.]+/\11.9.24/g" "$f"
+          done
       - run: flutter pub get
       - run: flutter build apk --release --target-platform android-arm64
       - uses: actions/upload-artifact@v4
